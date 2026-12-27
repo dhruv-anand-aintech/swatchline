@@ -20,7 +20,7 @@ p{max-width:68ch}
 nav{justify-content:start;gap:0}
 button{border:1px solid #aaa;background:transparent;padding:10px 14px}
 button[aria-pressed=true]{background:#222520;color:white;border-color:#222520}
-textarea{width:100%;padding:clamp(16px,4vw,42px);border:1px solid #bbb;background:white;color:#20211f;font:clamp(23px,5vw,54px)/1.55 Underline,monospace;font-feature-settings:"calt" 1;resize:vertical;display:block;margin:14px 0}
+textarea{width:100%;white-space:pre;overflow-x:auto;padding:clamp(16px,4vw,42px);border:1px solid #bbb;background:white;color:#20211f;font:clamp(18px,5.8vw,54px)/1.55 Underline,monospace;font-feature-settings:"calt" 1;resize:vertical;display:block;margin:14px 0}
 label{font-size:14px}
 input{vertical-align:middle;accent-color:#222520;width:110px}
 small{display:block;color:#545650;margin-top:20px}
@@ -37,7 +37,7 @@ canvas{display:block;width:100%;height:38px;margin-bottom:6px}
 </nav>
 <label>Size <input type="range" min="18" max="84" value="48"></label>
 </section>
-<textarea rows="3" aria-label="Type to preview" spellcheck="false">186 C  286 C  123 C
+<textarea wrap="off" rows="3" aria-label="Type to preview" spellcheck="false">186 C  286 C  123 C
 186 U  286 U  123 U
 7401 C  7405 C  7407 C</textarea>
 <div id="samples" aria-label="Insert a color"></div>
@@ -56,7 +56,9 @@ for(const button of modes) button.onclick=()=>{
   for(const item of modes) item.setAttribute('aria-pressed',item===button)
   editor.style.fontFamily=button.textContent+',monospace'
 }
-document.querySelector('input').oninput=e=>editor.style.fontSize=e.target.value+'px'
+const size=document.querySelector('input')
+size.value=parseFloat(getComputedStyle(editor).fontSize)
+size.oninput=e=>editor.style.fontSize=e.target.value+'px'
 const colors=await fetch('colors.json').then(r=>r.json())
 for(const key of ['186C','286C','123C','327C','259C','165C']){
   const button=document.createElement('button')
