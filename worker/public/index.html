@@ -44,6 +44,7 @@ i{display:block;height:38px;margin-bottom:6px}
 </main>
 <script type="module">
 const editor=document.querySelector('textarea')
+for(const face of document.fonts) face.load()
 const modes=document.querySelectorAll('nav button')
 for(const button of modes) button.onclick=()=>{
   for(const item of modes) item.setAttribute('aria-pressed',item===button)
