@@ -17,7 +17,8 @@ for mode in ('Underline','Ink','Highlight'):
             hb.shape(font,buf)
             name = 'sw'+label.replace(' ','_')
             assert len(buf.glyph_infos)==1 and font.glyph_to_string(buf.glyph_infos[0].codepoint)==name, label
-            assert buf.glyph_positions[0].x_advance==600*len(label)
+            expected_width = sum(tables["hmtx"][tables.getBestCmap()[ord(c)]][0] for c in label)
+            assert buf.glyph_positions[0].x_advance == expected_width
             layer = tables['COLR'].ColorLayers[name][int(mode=='Underline')]
             color = tables['CPAL'].palettes[0][layer.colorID]
             assert bytes([color.red,color.green,color.blue]).hex()==expected[1:]

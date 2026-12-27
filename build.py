@@ -1,6 +1,7 @@
 import json, re, zipfile
 from pathlib import Path
 from fontTools.ttLib import TTFont
+from fontTools.varLib.instancer import instantiateVariableFont
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
 from fontTools.colorLib.builder import buildCOLR, buildCPAL
@@ -15,12 +16,13 @@ for key, color in data.items():
         codes[number + stock.upper()] = color
 (out/'colors.json').write_text(json.dumps(codes))
 
-font = TTFont('base.ttf')
+font = instantiateVariableFont(TTFont('base.ttf'), {'wght': 400})
 del font['GSUB']
 cmap = font.getBestCmap()
 metrics = font['hmtx'].metrics
 glyf = font['glyf']
-cell = metrics['zero'][0]
+unit = font['head'].unitsPerEm
+font['post'].isFixedPitch = 0
 def names(s):
     return ' '.join(cmap[ord(c)] for c in s)
 
@@ -28,16 +30,19 @@ def glyph(name, pen, width):
     glyf[name] = pen.glyph()
     metrics[name] = (width, getattr(glyf[name], 'xMin', 0))
 
-for n in range(4,7):
-    for prefix, bottom, top in [('bar',-158,-82),('paper',-165,835)]:
+def background(prefix, width):
+    name = prefix + str(width)
+    if name not in metrics:
+        bottom, top = (-.14,-.075) if prefix == 'bar' else (-.15,.82)
+        inset = round(.015 * unit)
         pen = TTGlyphPen(None)
-        right = n*cell-12
-        pen.moveTo((12,bottom))
-        pen.lineTo((right,bottom))
-        pen.lineTo((right,top))
-        pen.lineTo((12,top))
+        pen.moveTo((inset, round(bottom*unit)))
+        pen.lineTo((width-inset, round(bottom*unit)))
+        pen.lineTo((width-inset, round(top*unit)))
+        pen.lineTo((inset, round(top*unit)))
         pen.closePath()
-        glyph(prefix+str(n),pen,n*cell)
+        glyph(name,pen,width)
+    return name
 
 rules = ['@word = ['+names('0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_')+'];']
 palette = [(0,0,0,1),(1,1,1,1)]
@@ -57,13 +62,15 @@ for digit in '123456789':
             for label in (code,code[:-1]+' '+code[-1]):
                 name = 'sw'+label.replace(' ','_')
                 pen = TTGlyphPen(glyf)
-                for i, ch in enumerate(label):
-                    pen.addComponent(cmap[ord(ch)],(1,0,0,1,i*cell,0))
-                glyph(name,pen,len(label)*cell)
+                width = 0
+                for ch in label:
+                    pen.addComponent(cmap[ord(ch)],(1,0,0,1,width,0))
+                    width += metrics[cmap[ord(ch)]][0]
+                glyph(name,pen,width)
                 rules.append(f'sub {names(label)} by {name};')
                 layers['Ink'][name] = [(name,index)]
-                layers['Underline'][name] = [(name,65535),('bar'+str(len(label)),index)]
-                layers['Highlight'][name] = [('paper'+str(len(label)),index),(name,int(light<.179))]
+                layers['Underline'][name] = [(name,65535),(background('bar',width),index)]
+                layers['Highlight'][name] = [(background('paper',width),index),(name,int(light<.179))]
         rules.append('} '+lookup+';')
 rules.append('feature calt {')
 for digit in '123456789':
@@ -77,14 +84,16 @@ for digit in '123456789':
             rules.extend([f'ignore sub @word {start}{tail}, {start}{tail} @word;',
                           f'sub {start} lookup {lookup}{tail};'])
 rules.append('} calt;')
+font.setGlyphOrder(glyf.glyphOrder)
 addOpenTypeFeaturesFromString(font,'\n'.join(rules))
 font['CPAL'] = buildCPAL([palette])
 for mode, mapping in layers.items():
     family = 'Swatchline '+mode
     post = family.replace(' ','')+'-Regular'
+    font['head'].fontRevision = 2.0
     table = font['name']
-    table.names = [r for r in table.names if r.nameID not in (1,2,3,4,6,16,17,18,21,22)]
-    for key, value in {1:family,2:'Regular',3:post+' 1.0',4:family,6:post}.items():
+    table.names = [r for r in table.names if r.nameID not in (1,2,3,4,5,6,16,17,18,21,22)]
+    for key, value in {1:family,2:'Regular',3:post+' 2.0',4:family,5:"Version 2.000",6:post}.items():
         table.setName(value,key,3,1,1033)
         table.setName(value,key,1,0,0)
     font['COLR'] = buildCOLR(mapping,version=0,glyphMap=font.getReverseGlyphMap())
