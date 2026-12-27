@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>Swatchline</title>
 <script src="assets/gsap.min.js"></script>
+<script src="cues.js"></script>
 <style>
 @font-face{font-family:Display;src:url(assets/fonts/ArchivoBlack.ttf)}
 @font-face{font-family:Underline;src:url(assets/fonts/Underline.woff2)}
@@ -22,12 +23,12 @@ body{margin:0;color:#1c2524}
 #label{padding:19px 24px;font:49px/1.04 Underline}
 #stock{font:41px/1.12 Display;letter-spacing:-1px}
 #list{background:#fafcfb}
-#rows{position:absolute;top:318px;left:72px;font:82px/1.36 Underline}
+#rows{position:absolute;top:276px;left:72px;font:88px/1.55 Underline}
 .row{white-space:pre;width:max-content;padding-right:12px}
 .row span{display:inline-block;width:430px}
 #end{background:#286451;color:white;text-align:center}
 #brand{position:absolute;top:530px;width:100%;font:151px/1 Display;letter-spacing:-8px}
-#url{position:absolute;top:724px;width:100%;font:53px/1.1 Underline}
+#url{position:absolute;top:724px;width:100%;font:67px/1.1 Underline}
 .grid{position:absolute;left:50px;width:980px;display:grid;grid-template-columns:repeat(6,1fr);gap:20px 24px}
 #upper{top:52px}
 #lower{bottom:52px}
@@ -35,15 +36,15 @@ body{margin:0;color:#1c2524}
 </style>
 </head>
 <body>
-<div id="root" data-composition-id="swatchline" data-start="0" data-duration="15.5" data-fps="60" data-width="1080" data-height="1350">
-<div class="scene clip" id="demo" data-start="0" data-duration="9.1" data-track-index="0">
-<div class="heading" id="headline">A font for<br>Pantone codes.</div>
+<div id="root" data-composition-id="swatchline" data-start="0" data-duration="14" data-fps="60" data-width="1080" data-height="1350">
+<div class="scene clip" id="demo" data-start="0" data-duration="8.183333333" data-track-index="0">
+<div class="heading" id="headline">Type a<br>Pantone code.</div>
 <div id="board"></div>
 <div id="chip"><div id="paint"></div><div id="label"><div id="stock">COATED</div><div id="number">186 C</div></div></div>
 <div id="entry"><span id="value"></span><span id="caret"></span></div>
 </div>
-<div class="scene clip" id="list" data-start="9.1" data-duration="3.9" data-track-index="0">
-<div class="heading" id="listHeading">Your palette<br>in plain text.</div>
+<div class="scene clip" id="list" data-start="8.183333333" data-duration="3.566666667" data-track-index="0">
+<div class="heading" id="listHeading">Your palette.</div>
 <div id="rows">
 <div class="row"><span>Primary</span>186 C</div>
 <div class="row"><span>Accent</span>286 C</div>
@@ -51,17 +52,15 @@ body{margin:0;color:#1c2524}
 <div class="row"><span>Sun</span>123 C</div>
 <div class="row"><span>Coral</span>165 C</div>
 <div class="row"><span>Plum</span>259 C</div>
-<div class="row"><span>Slate</span>7546 C</div>
-<div class="row"><span>Paper</span>7499 C</div>
 </div>
 </div>
-<div class="scene clip" id="end" data-start="13" data-duration="2.5" data-track-index="0">
+<div class="scene clip" id="end" data-start="11.75" data-duration="2.25" data-track-index="0">
 <div class="grid" id="upper"></div>
 <div id="brand">Swatchline</div>
-<div id="url">swatchline.ainorthstar.tech</div>
+<div id="url">swatchline.aintech.link</div>
 <div class="grid" id="lower"></div>
 </div>
-<audio id="foley" class="clip" src="assets/foley.wav" data-start="0" data-duration="15.5" data-track-index="1"></audio>
+<audio id="foley" class="clip" src="assets/sync.wav" data-start="0" data-duration="14" data-track-index="1"></audio>
 </div>
 <script>
 const tl=gsap.timeline({paused:true})
@@ -74,58 +73,49 @@ for(const [i,grid] of [...document.querySelectorAll('.grid')].entries()){
     grid.append(tile)
   }
 }
-function type(text,start,step){
-  for(let k=0;k<text.length;k++)tl.set('#value',{textContent:text.slice(0,k+1)},start+k*step)
+const at=frame=>frame/60
+function type(target,text,first,interval){
+  for(let k=0;k<text.length;k++){
+    tl.set(target,{textContent:text.slice(0,k+1)},at(first+k*interval))
+  }
 }
-function chip(code,color,time){
-  tl.to('#chip',{scale:.89,y:18,duration:.14,ease:'power2.in'},time-.14)
-  tl.set('#paint',{backgroundColor:color},time)
-  tl.set('#number',{textContent:code},time)
-  tl.set('#stock',{textContent:code.endsWith('U')?'UNCOATED':'COATED'},time)
-  tl.to('#chip',{scale:1,y:0,duration:.33,ease:'back.out(1.5)'},time)
+gsap.set('#board,#chip,.row',{autoAlpha:0})
+tl.set('#caret',{opacity:0},at(83))
+tl.set('#headline',{textContent:'Underline.'},at(cues.chip))
+tl.to('#entry',{y:404,scale:.79,duration:.31,ease:'power3.inOut'},at(cues.chip))
+tl.fromTo('#board',{autoAlpha:0,y:42},{autoAlpha:1,y:0,duration:.21},at(cues.chip))
+tl.fromTo('#chip',{autoAlpha:0,y:-120,scale:.85},{autoAlpha:1,y:0,scale:1,duration:.32,ease:'back.out(1.4)'},at(cues.chip+2))
+tl.set('#headline',{textContent:'Ink.'},at(cues.ink))
+tl.set('#entry',{fontFamily:'Ink'},at(cues.ink))
+tl.set('#headline',{textContent:'Highlight.'},at(cues.highlight))
+tl.set('#entry',{fontFamily:'Highlight'},at(cues.highlight))
+for(const [i,code] of cues.codes.entries()){
+  const final=code.first+(code.text.length-1)*code.interval
+  if(i){
+    tl.set('#value',{textContent:''},at(code.first-4))
+    tl.set('#caret',{opacity:1},at(code.first-4))
+    tl.to('#chip',{scale:.9,y:14,duration:.1,ease:'power2.in'},at(final-6))
+    tl.set('#paint',{backgroundColor:code.color},at(final))
+    tl.set('#number',{textContent:code.text},at(final))
+    tl.set('#stock',{textContent:code.text.endsWith('U')?'UNCOATED':'COATED'},at(final))
+    tl.to('#chip',{scale:1,y:0,duration:.23,ease:'back.out(1.6)'},at(final))
+    tl.set('#caret',{opacity:0},at(final+23))
+  }
+  type('#value',code.text,code.first,code.interval)
 }
-gsap.set('#board,#chip',{autoAlpha:0})
-tl.set('#caret',{opacity:0},.18)
-tl.set('#caret',{opacity:1},.36)
-type('186 C',.32,.16)
-tl.set('#caret',{opacity:0},1.6)
-tl.set('#headline',{innerHTML:'Each code gets<br>its own color.'},1.8)
-tl.to('#entry',{y:404,scale:.79,duration:.47,ease:'power3.inOut'},2.96)
-tl.set('#headline',{innerHTML:'Type a code.<br>See the color.'},3.1)
-tl.fromTo('#board',{autoAlpha:0,y:75},{autoAlpha:1,y:0,duration:.32},3.05)
-tl.fromTo('#chip',{autoAlpha:0,y:-160,scale:.8},{autoAlpha:1,y:0,scale:1,duration:.44,ease:'back.out(1.3)'},3.15)
-tl.set('#caret',{opacity:1},4.28)
-tl.set('#value',{textContent:''},4.35)
-type('286 C',4.44,.135)
-chip('286 C','#0033a0',4.98)
-tl.set('#caret',{opacity:0},5.62)
-tl.set('#headline',{innerHTML:'Color the text<br>instead.'},6.05)
-tl.set('#entry',{fontFamily:'Ink'},6.05)
-tl.set('#value',{textContent:''},6.27)
-tl.set('#caret',{opacity:1},6.27)
-type('327 U',6.32,.11)
-chip('327 U','#008f85',6.76)
-tl.set('#caret',{opacity:0},7.32)
-tl.set('#headline',{innerHTML:'Or highlight<br>the whole code.'},7.48)
-tl.set('#entry',{fontFamily:'Highlight'},7.48)
-tl.set('#value',{textContent:''},7.85)
-type('123 C',7.92,.105)
-chip('123 C','#ffc72c',8.34)
-gsap.set('.row',{autoAlpha:0})
 document.querySelectorAll('.row').forEach((row,k)=>{
-  const start=9.2+k*.28
-  const code=row.lastChild.textContent
+  const start=cues.rowFirst+k*cues.rowInterval
   const label=document.createElement('span')
   label.style.width='auto'
   row.lastChild.replaceWith(label)
-  tl.set(row,{autoAlpha:1},start)
-  for(let j=0;j<code.length;j++)tl.set(label,{textContent:code.slice(0,j+1)},start+j*.037)
-  tl.set(row,{backgroundColor:'#b6d9ff'},11.88+k*.075)
+  tl.set(row,{autoAlpha:1},at(start))
+  type(label,cues.rows[k],start,cues.rowKeyInterval)
+  tl.set(row,{backgroundColor:'#b6d9ff'},at(cues.select+k*5))
 })
-tl.set('#listHeading',{innerHTML:'Select it. Copy it.<br>It’s still text.'},11.8)
-tl.fromTo('.tile',{scale:0,y:26},{scale:1,y:0,duration:.36,stagger:.014,ease:'back.out(1.35)'},13)
-tl.fromTo('#brand',{scale:.88,opacity:0},{scale:1,opacity:1,duration:.37,ease:'power3.out'},13.05)
-tl.fromTo('#url',{opacity:0,y:18},{opacity:1,y:0,duration:.3},13.32)
+tl.set('#listHeading',{textContent:'Still text.'},at(cues.select))
+tl.fromTo('.tile',{scale:0,y:26},{scale:1,y:0,duration:.28,stagger:.009,ease:'back.out(1.35)'},at(cues.end))
+tl.fromTo('#brand',{scale:.91,opacity:0},{scale:1,opacity:1,duration:.24,ease:'power3.out'},at(cues.end))
+tl.fromTo('#url',{opacity:0,y:18},{opacity:1,y:0,duration:.2},at(cues.end+7))
 window.__timelines={swatchline:tl}
 </script>
 </body>
