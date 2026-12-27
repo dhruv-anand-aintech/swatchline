@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Swatchline | Pantone code font</title>
+<style>
+@font-face{font-family:Underline;src:url(Underline.woff2)}
+@font-face{font-family:Ink;src:url(Ink.woff2)}
+@font-face{font-family:Highlight;src:url(Highlight.woff2)}
+*{box-sizing:border-box}
+body{margin:0;background:#f5f4ef;color:#222520;font:16px/1.5 system-ui}
+main{width:min(1040px,90%);margin:5vh auto}
+header,section,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid #b6b7af;padding-bottom:20px}
+h1{font-size:clamp(32px,6vw,64px);letter-spacing:-.065em;margin:0;line-height:1.1}
+a,button{color:inherit;font:600 15px system-ui;cursor:pointer}
+a{padding:13px 18px;background:#222520;color:white;text-decoration:none;border-radius:5px}
+p{max-width:68ch}
+nav{justify-content:start;gap:0}
+button{border:1px solid #aaa;background:transparent;padding:10px 14px}
+button[aria-pressed=true]{background:#222520;color:white;border-color:#222520}
+textarea{width:100%;padding:clamp(16px,4vw,42px);border:1px solid #bbb;background:white;color:#20211f;font:clamp(23px,5vw,54px)/1.55 Underline,monospace;font-feature-settings:"calt" 1;resize:vertical;display:block;margin:14px 0}
+label{font-size:14px}
+input{vertical-align:middle;accent-color:#222520;width:110px}
+small{display:block;color:#545650;margin-top:20px}
+#samples{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:24px}
+#samples button{border:0;text-align:left;padding:0;font:16px Underline,monospace}
+i{display:block;height:38px;margin-bottom:6px}
+</style>
+<main>
+<header><h1>Swatchline</h1><a href="Swatchline.zip" download>Download 3 fonts</a></header>
+<p>Type a Pantone number followed by C for coated or U for uncoated. Try 186 C or 186C. The font draws the color as you type.</p>
+<section>
+<nav aria-label="Font mode">
+<button aria-pressed="true">Underline</button><button aria-pressed="false">Ink</button><button aria-pressed="false">Highlight</button>
+</nav>
+<label>Size <input type="range" min="18" max="84" value="48"></label>
+</section>
+<textarea rows="3" aria-label="Type to preview" spellcheck="false">186 C  286 C  123 C
+186 U  286 U  123 U
+7401 C  7405 C  7407 C</textarea>
+<div id="samples" aria-label="Insert a color"></div>
+<small>3,054 numeric codes · Approximate screen colors from pantone-table. Install the TTF files and enable contextual alternates in a color font compatible app. Independent project.</small>
+</main>
+<script type="module">
+const editor=document.querySelector('textarea')
+const modes=document.querySelectorAll('nav button')
+for(const button of modes) button.onclick=()=>{
+  for(const item of modes) item.setAttribute('aria-pressed',item===button)
+  editor.style.fontFamily=button.textContent+',monospace'
+}
+document.querySelector('input').oninput=e=>editor.style.fontSize=e.target.value+'px'
+const colors=await fetch('colors.json').then(r=>r.json())
+for(const key of ['186C','286C','123C','327C','259C','165C']){
+  const button=document.createElement('button')
+  const chip=document.createElement('i')
+  chip.style.background=colors[key]
+  const label=key.slice(0,-1)+' '+key.slice(-1)
+  button.append(chip,label+' '+colors[key].toUpperCase())
+  button.onclick=()=>{
+    editor.setRangeText(' '+label+' ',editor.selectionStart,editor.selectionEnd,'end')
+    editor.focus()
+  }
+  document.querySelector('#samples').append(button)
+}
+</script>
+</html>
