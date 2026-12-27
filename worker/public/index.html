@@ -182,7 +182,7 @@ const size=document.querySelector('input')
 size.value=parseFloat(getComputedStyle(editor).fontSize)
 size.oninput=e=>{editor.style.fontSize=e.target.value+'px';renderExact()}
 const colors=hex?{}:await fetch('colors.json').then(r=>r.json())
-const names={186C:'Crimson Red',286C:'Royal Blue',123C:'Golden Yellow',327C:'Teal',259C:'Purple',165C:'Orange'}
+const names={'186C':'Crimson Red','286C':'Royal Blue','123C':'Golden Yellow','327C':'Teal','259C':'Purple','165C':'Orange'}
 for(const key of hex?['#F30','#14C','#FA0','#008675','#B538DE','#FF6C2B']:['186C','286C','123C','327C','259C','165C']){
   const color=hex?key:colors[key]
   const button=document.createElement('button')
