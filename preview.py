@@ -4,6 +4,8 @@ from base64 import b64encode
 
 root = Path('worker/public')
 html = (root/'index.html').read_text()
+# The offline Pantone file has no external Hex assets.
+html = html.replace('href="?hex"', 'href="https://swatchline.ainorthstar.tech/?hex"')
 for mode in ('Underline','Ink','Highlight'):
     name = mode+'.woff2'
     payload = b64encode((root/name).read_bytes()).decode()

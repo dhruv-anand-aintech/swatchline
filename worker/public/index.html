@@ -21,15 +21,22 @@ nav{justify-content:start;gap:0}
 button{border:1px solid #aaa;background:transparent;padding:10px 14px}
 button[aria-pressed=true]{background:#222520;color:white;border-color:#222520}
 textarea{width:100%;white-space:pre;overflow-x:auto;padding:clamp(16px,4vw,42px);border:1px solid #bbb;background:white;color:#20211f;font:clamp(18px,5.8vw,54px)/1.55 Underline,monospace;font-feature-settings:"calt" 1;resize:vertical;display:block;margin:14px 0}
+#switch{background:transparent;color:inherit;text-decoration:underline;padding:0;margin-left:auto}
+#exact{width:auto}
+#field{position:relative}
+#mirror{position:absolute;inset:0;pointer-events:none;width:100%;height:100%}
+#field.exact textarea{color:transparent;caret-color:#222520;font-family:Arial,sans-serif!important;position:relative;background:transparent}
+#field.exact textarea::selection{color:transparent;background:#1188ff44}
 label{font-size:14px}
 input{vertical-align:middle;accent-color:#222520;width:110px}
 small{display:block;color:#545650;margin-top:20px}
 #samples{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:24px}
 #samples button{border:0;text-align:left;padding:0;font:16px Underline,monospace}
-canvas{display:block;width:100%;height:38px;margin-bottom:6px}
+canvas[hidden]{display:none}
+#samples canvas{display:block;width:100%;height:38px;margin-bottom:6px}
 </style>
 <main>
-<header><h1>Swatchline</h1><a href="Swatchline.zip?v=2" download>Download 3 fonts</a></header>
+<header><h1>Swatchline</h1><a id="switch" href="?hex">Hex colors</a><a id="download" href="Swatchline.zip?v=2" download>Download 3 fonts</a></header>
 <p>Type a Pantone number followed by C for coated or U for uncoated. Try 186 C or 186C. The font draws the color as you type.</p>
 <section>
 <nav aria-label="Font mode">
@@ -37,39 +44,117 @@ canvas{display:block;width:100%;height:38px;margin-bottom:6px}
 </nav>
 <label>Size <input type="range" min="18" max="84" value="48"></label>
 </section>
+<label id="accuracy" hidden><input type="checkbox" id="exact"> Exact RGB (browser)</label>
+<div id="field"><canvas id="mirror" hidden aria-hidden="true"></canvas>
 <textarea wrap="off" rows="3" aria-label="Type to preview" spellcheck="false">186 C  286 C  123 C
 186 U  286 U  123 U
-7401 C  7405 C  7407 C</textarea>
+7401 C  7405 C  7407 C</textarea></div>
 <div id="samples" aria-label="Insert a color"></div>
 <small>3,054 numeric codes · Approximate screen colors from pantone-table. Install the TTF files and enable contextual alternates in a color font compatible app. Independent project.</small>
 </main>
 <script type="module">
 const editor=document.querySelector('textarea')
+const hex=new URLSearchParams(location.search).has('hex')
+const mirror=document.querySelector('#mirror')
+const exact=document.querySelector('#exact')
+const field=document.querySelector('#field')
+const modes=document.querySelectorAll('nav button')
+let mode='Underline'
+if(hex){
+  document.title='Swatchline Hex'
+  document.querySelector('h1').textContent='Swatchline Hex'
+  const link=document.querySelector('#switch')
+  link.href='./'
+  link.textContent='Pantone codes'
+  document.querySelector('#download').href='Swatchline-Hex.zip'
+  document.querySelector('p').textContent='Type #RGB or #RRGGBB. Try #F30 or #2864ED. Switch modes to change how the color appears.'
+  document.querySelector('small').textContent='The fonts match all 4,096 short codes exactly and approximate six-digit codes with 1,331 colors. Exact RGB uses browser formatting. Enable contextual alternates in a color font compatible app.'
+  document.querySelector('#accuracy').hidden=false
+  editor.value='#F30  #14C  #FA0\n#2864ED  #008675\n#B538DE  #FF6C2B'
+  for(const button of modes){
+    const face=new FontFace('Hex'+button.textContent,'url(Hex'+button.textContent+'.ttf)')
+    document.fonts.add(face)
+    face.load()
+  }
+  editor.style.fontFamily='HexUnderline,monospace'
+}
+function renderExact(){
+  field.classList.toggle('exact',exact.checked)
+  mirror.hidden=!exact.checked
+  if(!exact.checked)return
+  const style=getComputedStyle(editor)
+  const size=parseFloat(style.fontSize)
+  const height=parseFloat(style.lineHeight)
+  const ratio=devicePixelRatio
+  mirror.width=editor.clientWidth*ratio
+  mirror.height=editor.clientHeight*ratio
+  const ctx=mirror.getContext('2d')
+  ctx.scale(ratio,ratio)
+  ctx.fillStyle='#fff'
+  ctx.fillRect(0,0,editor.clientWidth,editor.clientHeight)
+  ctx.font=size+'px Arial'
+  const start=parseFloat(style.paddingLeft)-editor.scrollLeft
+  let y=parseFloat(style.paddingTop)-editor.scrollTop
+  for(const line of editor.value.split('\n')){
+    let x=start
+    for(const part of line.split(/(#(?:[a-f0-9]{6}|[a-f0-9]{3})(?![a-z0-9_]))/gi)){
+      const width=ctx.measureText(part).width
+      const baseline=y+height/2+size*.35
+      ctx.fillStyle='#20211f'
+      if(part.startsWith('#') && /^#(?:[a-f0-9]{6}|[a-f0-9]{3})$/i.test(part)){
+        ctx.fillStyle=part
+        if(mode==='Underline'){
+          ctx.fillRect(x,baseline+size*.075,width,size*.065)
+          ctx.fillStyle='#20211f'
+        }
+        if(mode==='Highlight'){
+          ctx.fillRect(x,baseline-size*.82,width,size*.97)
+          const digits=part.slice(1)
+          const rgb=digits.length===3?digits.split('').map(c=>c+c).join(''):digits
+          const light=rgb.match(/../g).reduce((sum,byte,i)=>{
+            const v=parseInt(byte,16)/255
+            return sum+[.2126,.7152,.0722][i]*(v<=.04045?v/12.92:((v+.055)/1.055)**2.4)
+          },0)
+          ctx.fillStyle=light<.179?'white':'black'
+        }
+      }
+      ctx.fillText(part,x,baseline)
+      x+=width
+    }
+    y+=height
+  }
+}
+exact.onchange=renderExact
+editor.onscroll=renderExact
+if(hex)new ResizeObserver(renderExact).observe(editor)
 // Blink can reuse stale glyphs after edits inside a contextual ligature.
 function reshape(){
+  renderExact()
   editor.style.fontFeatureSettings=editor.style.fontFeatureSettings==='"calt"' ? '"calt", "liga" off' : '"calt"'
 }
 editor.addEventListener('input',reshape)
-for(const face of document.fonts) face.load()
-const modes=document.querySelectorAll('nav button')
+if(!hex)for(const face of document.fonts) face.load()
 for(const button of modes) button.onclick=()=>{
   for(const item of modes) item.setAttribute('aria-pressed',item===button)
-  editor.style.fontFamily=button.textContent+',monospace'
+  mode=button.textContent
+  editor.style.fontFamily=(hex?'Hex':'')+mode+',monospace'
+  renderExact()
 }
 const size=document.querySelector('input')
 size.value=parseFloat(getComputedStyle(editor).fontSize)
-size.oninput=e=>editor.style.fontSize=e.target.value+'px'
-const colors=await fetch('colors.json').then(r=>r.json())
-for(const key of ['186C','286C','123C','327C','259C','165C']){
+size.oninput=e=>{editor.style.fontSize=e.target.value+'px';renderExact()}
+const colors=hex?{}:await fetch('colors.json').then(r=>r.json())
+for(const key of hex?['#F30','#14C','#FA0','#008675','#B538DE','#FF6C2B']:['186C','286C','123C','327C','259C','165C']){
+  const color=hex?key:colors[key]
   const button=document.createElement('button')
   const chip=document.createElement('canvas')
   chip.width=160
   chip.height=38
   const context=chip.getContext('2d')
-  context.fillStyle=colors[key]
+  context.fillStyle=color
   context.fillRect(0,0,chip.width,chip.height)
-  const label=key.slice(0,-1)+' '+key.slice(-1)
-  button.append(chip,label+' '+colors[key].toUpperCase())
+  const label=hex?key:key.slice(0,-1)+' '+key.slice(-1)
+  button.append(chip,hex?label:label+' '+color.toUpperCase())
   button.onclick=()=>{
     editor.setRangeText(' '+label+' ',editor.selectionStart,editor.selectionEnd,'end')
     reshape()
