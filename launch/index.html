@@ -21,11 +21,11 @@ body{margin:0;color:#1c2524}
 #chip{position:absolute;top:326px;left:298px;width:484px;height:484px;background:white;box-shadow:0 19px 23px #18231c45,0 4px 6px #18231c38}
 #paint{height:344px;background:#c8102e;border:12px solid white;border-bottom:0}
 #label{padding:19px 24px;font:49px/1.04 Underline}
-#stock{font:41px/1.12 Display;letter-spacing:-1px}
+#colorName{font:39px/1.12 Display;letter-spacing:-1px;white-space:nowrap}
 #list{background:#fafcfb}
 #rows{position:absolute;top:276px;left:72px;font:88px/1.55 Underline}
 .row{white-space:pre;width:max-content;padding-right:12px}
-.row span{display:inline-block;width:430px}
+.row span{display:inline-block;width:470px}
 #end{background:#286451;color:white;text-align:center}
 #brand{position:absolute;top:530px;width:100%;font:151px/1 Display;letter-spacing:-8px}
 #url{position:absolute;top:724px;width:100%;font:67px/1.1 Underline}
@@ -40,18 +40,18 @@ body{margin:0;color:#1c2524}
 <div class="scene clip" id="demo" data-start="0" data-duration="8.183333333" data-track-index="0">
 <div class="heading" id="headline">Type a<br>Pantone code.</div>
 <div id="board"></div>
-<div id="chip"><div id="paint"></div><div id="label"><div id="stock">COATED</div><div id="number">186 C</div></div></div>
+<div id="chip"><div id="paint"></div><div id="label"><div id="colorName">Crimson Red</div><div id="number">186 C</div></div></div>
 <div id="entry"><span id="value"></span><span id="caret"></span></div>
 </div>
 <div class="scene clip" id="list" data-start="8.183333333" data-duration="3.566666667" data-track-index="0">
 <div class="heading" id="listHeading">Your palette.</div>
 <div id="rows">
-<div class="row"><span>Primary</span>186 C</div>
-<div class="row"><span>Accent</span>286 C</div>
-<div class="row"><span>Sea</span>327 U</div>
-<div class="row"><span>Sun</span>123 C</div>
-<div class="row"><span>Coral</span>165 C</div>
-<div class="row"><span>Plum</span>259 C</div>
+<div class="row"><span>Crimson</span>186 C</div>
+<div class="row"><span>Royal Blue</span>286 C</div>
+<div class="row"><span>Teal</span>327 U</div>
+<div class="row"><span>Gold</span>123 C</div>
+<div class="row"><span>Orange</span>165 C</div>
+<div class="row"><span>Purple</span>259 C</div>
 </div>
 </div>
 <div class="scene clip" id="end" data-start="11.75" data-duration="2.25" data-track-index="0">
@@ -97,7 +97,7 @@ for(const [i,code] of cues.codes.entries()){
     tl.to('#chip',{scale:.9,y:14,duration:.1,ease:'power2.in'},at(final-6))
     tl.set('#paint',{backgroundColor:code.color},at(final))
     tl.set('#number',{textContent:code.text},at(final))
-    tl.set('#stock',{textContent:code.text.endsWith('U')?'UNCOATED':'COATED'},at(final))
+    tl.set('#colorName',{textContent:code.name},at(final))
     tl.to('#chip',{scale:1,y:0,duration:.23,ease:'back.out(1.6)'},at(final))
     tl.set('#caret',{opacity:0},at(final+23))
   }

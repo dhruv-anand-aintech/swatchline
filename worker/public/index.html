@@ -51,6 +51,7 @@ label{font-size:14px}
 input{vertical-align:middle;accent-color:#222520;width:110px}
 small{display:block;color:#545650;margin-top:20px}
 #samples{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:24px}
+#samples strong{display:block;font:600 15px/1.5 system-ui}
 #samples button{border:0;text-align:left;padding:0;font:16px Underline,monospace}
 canvas[hidden]{display:none}
 #samples canvas{display:block;width:100%;height:38px;margin-bottom:6px}
@@ -58,12 +59,12 @@ canvas[hidden]{display:none}
 <main>
 <div class="hero">
 <div><h1>Swatchline</h1><p id="tagline">Type a Pantone code. See its color.</p></div>
-<video aria-label="Swatchline launch film" src="launch.mp4" poster="launch.jpg" autoplay muted playsinline loop controls></video>
+<video aria-label="Swatchline launch film" src="launch.mp4?v=names" poster="launch.jpg" autoplay muted playsinline loop controls></video>
 <a id="try" href="#demo">Try it</a>
 </div>
 <div id="demo">
 <header><a id="switch" href="?hex#demo">Hex colors</a><a id="download" href="Swatchline.zip?v=2" download>Download 3 fonts</a></header>
-<p>Try 186 C for coated paper or 186 U for uncoated. The space is optional.</p>
+<p>Try Crimson Red (186 C) or Royal Blue (286 C). The space is optional.</p>
 <section>
 <nav aria-label="Font mode">
 <button aria-pressed="true">Underline</button><button aria-pressed="false">Ink</button><button aria-pressed="false">Highlight</button>
@@ -181,6 +182,7 @@ const size=document.querySelector('input')
 size.value=parseFloat(getComputedStyle(editor).fontSize)
 size.oninput=e=>{editor.style.fontSize=e.target.value+'px';renderExact()}
 const colors=hex?{}:await fetch('colors.json').then(r=>r.json())
+const names={186C:'Crimson Red',286C:'Royal Blue',123C:'Golden Yellow',327C:'Teal',259C:'Purple',165C:'Orange'}
 for(const key of hex?['#F30','#14C','#FA0','#008675','#B538DE','#FF6C2B']:['186C','286C','123C','327C','259C','165C']){
   const color=hex?key:colors[key]
   const button=document.createElement('button')
@@ -191,7 +193,13 @@ for(const key of hex?['#F30','#14C','#FA0','#008675','#B538DE','#FF6C2B']:['186C
   context.fillStyle=color
   context.fillRect(0,0,chip.width,chip.height)
   const label=hex?key:key.slice(0,-1)+' '+key.slice(-1)
-  button.append(chip,hex?label:label+' '+color.toUpperCase())
+  button.append(chip)
+  if(!hex){
+    const name=document.createElement('strong')
+    name.textContent=names[key]
+    button.append(name)
+  }
+  button.append(hex?label:label+' '+color.toUpperCase())
   button.onclick=()=>{
     editor.setRangeText(' '+label+' ',editor.selectionStart,editor.selectionEnd,'end')
     reshape()
