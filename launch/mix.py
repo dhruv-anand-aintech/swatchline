@@ -30,13 +30,16 @@ def typing(text,first,interval,level):
 
 for code in cues['codes'][:4]:
     typing(code.get('typed',code['text']),code['first'],code['interval'],.56)
-for i,code in enumerate(cues['codes']):
-    hit(cues['rowFirst']+i*cues['rowInterval'],keys[i],.32)
+for i in range(len(cues['codes'])+1):
+    hit(cues['rowFirst']+i*cues['rowInterval'],keys[i%len(keys)],.32)
 for name,attack in [('chip',8513),('ink',8513),('highlight',12293),('list',10756),('select',13462),('end',13671)]:
     hit(cues[name],attack,.41,60)
-for i in range(1,len(cues['codes'])):
+for i in range(1,len(cues['codes'])+1):
     hit(cues['select']+5*i,10973,.14,40)
 hit(cues['end']+7,12293,.32,55)
+for flip in cues['flips']:
+    for k,group in enumerate(cues['groups']):
+        hit(flip['frame']+k*9,keys[(k+2)%len(keys)],.32 if k==0 else .22)
 assert np.max(abs(output))<1
 with wave.open(str(root/'assets/sync.wav'),'wb') as target:
     target.setparams((2,2,48000,0,'NONE','not compressed'))

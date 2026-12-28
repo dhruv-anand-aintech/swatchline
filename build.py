@@ -47,6 +47,24 @@ def background(prefix, width):
 rules = ['@word = ['+names('0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_')+'];']
 palette = [(0,0,0,1),(1,1,1,1)]
 layers = {mode:{} for mode in ('Underline','Ink','Highlight')}
+def add_color(color, labels):
+    rgb = tuple(v/255 for v in bytes.fromhex(color[1:]))
+    light = sum(w*((v+.055)/1.055)**2.4 for w,v in zip((.2126,.7152,.0722),rgb))
+    index = len(palette)
+    palette.append((*rgb,1))
+    for label in labels:
+        name = 'sw'+label.replace(' ','_').replace('-','hyphen')
+        pen = TTGlyphPen(glyf)
+        width = 0
+        for ch in label:
+            pen.addComponent(cmap[ord(ch)],(1,0,0,1,width,0))
+            width += metrics[cmap[ord(ch)]][0]
+        glyph(name,pen,width)
+        rules.append(f'sub {names(label)} by {name};')
+        layers['Ink'][name] = [(name,index)]
+        layers['Underline'][name] = [(name,65535),(background('bar',width),index)]
+        layers['Highlight'][name] = [(background('paper',width),index),(name,int(light<.179))]
+
 for digit in '123456789':
     for length in (4,5):
         group = [s for s in codes if s.startswith(digit) and len(s)==length]
@@ -55,22 +73,7 @@ for digit in '123456789':
         lookup = 'Code'+digit+str(length)
         rules.append('lookup '+lookup+' useExtension {')
         for code in group:
-            rgb = tuple(v/255 for v in bytes.fromhex(codes[code][1:]))
-            light = sum(w*((v+.055)/1.055)**2.4 for w,v in zip((.2126,.7152,.0722),rgb))
-            index = len(palette)
-            palette.append((*rgb,1))
-            for label in (code,code[:-1]+' '+code[-1]):
-                name = 'sw'+label.replace(' ','_')
-                pen = TTGlyphPen(glyf)
-                width = 0
-                for ch in label:
-                    pen.addComponent(cmap[ord(ch)],(1,0,0,1,width,0))
-                    width += metrics[cmap[ord(ch)]][0]
-                glyph(name,pen,width)
-                rules.append(f'sub {names(label)} by {name};')
-                layers['Ink'][name] = [(name,index)]
-                layers['Underline'][name] = [(name,65535),(background('bar',width),index)]
-                layers['Highlight'][name] = [(background('paper',width),index),(name,int(light<.179))]
+            add_color(codes[code], (code,code[:-1]+' '+code[-1]))
         rules.append('} '+lookup+';')
 # The textile and paper suffixes share the same approximate RGB reference.
 textiles = json.loads(Path('package/tcx/colors.json').read_text())
@@ -81,26 +84,27 @@ for suffix in ('TCX','TPG','TPX'):
         for number,color in textiles.items():
             if not number.startswith(first):
                 continue
-            rgb = tuple(v/255 for v in bytes.fromhex(color[1:]))
-            light = sum(w*((v+.055)/1.055)**2.4 for w,v in zip((.2126,.7152,.0722),rgb))
-            index = len(palette)
-            palette.append((*rgb,1))
-            for digits in ((number,number.replace('-','')) if suffix=='TCX' else (number,)):
-                for gap in ('',' '):
-                    label=digits+gap+suffix
-                    name='sw'+label.replace(' ','_').replace('-','hyphen')
-                    pen=TTGlyphPen(glyf)
-                    width=0
-                    for ch in label:
-                        pen.addComponent(cmap[ord(ch)],(1,0,0,1,width,0))
-                        width+=metrics[cmap[ord(ch)]][0]
-                    glyph(name,pen,width)
-                    rules.append(f'sub {names(label)} by {name};')
-                    layers['Ink'][name]=[(name,index)]
-                    layers['Underline'][name]=[(name,65535),(background('bar',width),index)]
-                    layers['Highlight'][name]=[(background('paper',width),index),(name,int(light<.179))]
+            formats = (number,number.replace('-','')) if suffix=='TCX' else (number,)
+            add_color(color, [digits+gap+suffix for digits in formats for gap in ('',' ')])
         rules.append('} '+lookup+';')
+named = {}
+for key, color in data.items():
+    if re.fullmatch('pantone_[a-z][a-z0-9_]+_[cu]',key):
+        base,stock=key[8:].rsplit('_',1)
+        name=base.replace('_',' ').title()
+        for form in (name,name.upper()):
+            named[form+' '+stock.upper()]=color
+            named[form+stock.upper()]=color
+rules.append('lookup Named useExtension {')
+for label,color in named.items():
+    add_color(color,[label])
+rules.append('} Named;')
 rules.append('feature calt {')
+for label in named:
+    start=names(label[0])+"'"
+    tail=' '+names(label[1:])
+    rules.extend([f'ignore sub @word {start}{tail}, {start}{tail} @word;',
+                  f'sub {start} lookup Named{tail};'])
 digits=' [zero one two three four five six seven eight nine]'
 for suffix in ('TCX','TPG','TPX'):
     for first in '1':
@@ -128,10 +132,10 @@ font['CPAL'] = buildCPAL([palette])
 for mode, mapping in layers.items():
     family = 'Swatchline '+mode
     post = family.replace(' ','')+'-Regular'
-    font['head'].fontRevision = 3.0
+    font['head'].fontRevision = 3.1
     table = font['name']
     table.names = [r for r in table.names if r.nameID not in (1,2,3,4,5,6,16,17,18,21,22)]
-    for key, value in {1:family,2:'Regular',3:post+' 3.0',4:family,5:"Version 3.000",6:post}.items():
+    for key, value in {1:family,2:'Regular',3:post+' 3.1',4:family,5:"Version 3.100",6:post}.items():
         table.setName(value,key,3,1,1033)
         table.setName(value,key,1,0,0)
     font['COLR'] = buildCOLR(mapping,version=0,glyphMap=font.getReverseGlyphMap())

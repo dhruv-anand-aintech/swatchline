@@ -7,3 +7,5 @@ The revised cut uses a 14-second timeline. The individual key sounds come from t
 The color cards now use descriptive names above the original Pantone codes. The corresponding palette rows use short color labels. The animation and audio cue frames remain as in the 14-second cut.
 
 The TCX edition uses the eight original 373 × 558 pixel cards cropped from [Pantone’s A Place in Space artwork](https://www.pantone.com/articles/color-of-the-year/pantone-color-of-the-year-2027-aqua-splash-color-palettes). The native-size cards in the main sequence use the source pixels at rest. The closing grid scales the eight cards to fit. The type is Swatchline 3. The web MP4 uses H.264 and the lossless master uses RGB FFV1.
+
+The mixed edition uses Color Finder artwork at its original 440 × 660 resolution for the main swatches. The end card retains the original colors and names, with Swatchline applied to the code line in four groups per mode. The legacy TPX example appears as text alongside the corresponding TPG code. The 15.5-second cut shares frame numbers between the animation and Foley.
