@@ -4,9 +4,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Swatchline | Pantone code font</title>
 <style>
-@font-face{font-family:Underline;src:url(Underline.woff2?v=2)}
-@font-face{font-family:Ink;src:url(Ink.woff2?v=2)}
-@font-face{font-family:Highlight;src:url(Highlight.woff2?v=2)}
+@font-face{font-family:Underline;src:url(Underline.woff2?v=3)}
+@font-face{font-family:Ink;src:url(Ink.woff2?v=3)}
+@font-face{font-family:Highlight;src:url(Highlight.woff2?v=3)}
 :root{color-scheme:only light}
 *{box-sizing:border-box}
 body{margin:0;background:#f5f4ef;color:#222520;font:16px/1.5 system-ui}
@@ -47,7 +47,7 @@ p{max-width:68ch}
 nav{justify-content:start;gap:0}
 button{border:1px solid #aaa;background:transparent;padding:10px 14px}
 button[aria-pressed=true]{background:#222520;color:white;border-color:#222520}
-textarea{width:100%;white-space:pre;overflow-x:auto;padding:clamp(16px,4vw,42px);border:1px solid #bbb;background:white;color:#20211f;font:clamp(18px,5.8vw,54px)/1.55 Underline,monospace;font-feature-settings:"calt" 1;resize:vertical;display:block;margin:14px 0}
+textarea{width:100%;white-space:pre;overflow-x:auto;padding:clamp(16px,4vw,42px);border:1px solid #bbb;background:white;color:#20211f;font:clamp(18px,5.2vw,54px)/1.55 Underline,monospace;font-feature-settings:"calt" 1;resize:vertical;display:block;margin:14px 0}
 #switch{background:transparent;color:inherit;text-decoration:underline;padding:0}
 #exact{width:auto}
 #field{position:relative}
@@ -59,7 +59,7 @@ input{vertical-align:middle;accent-color:#222520;width:110px}
 small{display:block;color:#545650;margin-top:20px}
 #samples{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:24px}
 #samples strong{display:block;font:600 15px/1.5 system-ui}
-#samples button{border:0;text-align:left;padding:0;font:16px Underline,monospace}
+#samples button{border:0;text-align:left;padding:0;font:14px Underline,monospace}
 canvas[hidden]{display:none}
 #samples canvas{display:block;width:100%;height:38px;margin-bottom:6px}
 </style>
@@ -70,8 +70,8 @@ canvas[hidden]{display:none}
 <a id="try" href="#demo">Try it</a>
 </div>
 <div id="demo">
-<header><a id="switch" href="?hex#demo">Hex colors</a><a id="wordLink" href="#word">Word demo</a><a id="download" href="Swatchline.zip?v=2" download>Download 3 fonts</a></header>
-<p>Try Crimson Red (186 C) or Royal Blue (286 C). The space is optional.</p>
+<header><a id="switch" href="?hex#demo">Hex colors</a><a id="wordLink" href="#word">Word demo</a><a id="download" href="Swatchline.zip?v=3" download>Download 3 fonts</a></header>
+<p>Try 186 C, 286 U or 14-4812 TCX. The space before the suffix is optional.</p>
 <section>
 <nav aria-label="Font mode">
 <button aria-pressed="true">Underline</button><button aria-pressed="false">Ink</button><button aria-pressed="false">Highlight</button>
@@ -82,17 +82,17 @@ canvas[hidden]{display:none}
 <div id="field"><canvas id="mirror" hidden aria-hidden="true"></canvas>
 <textarea wrap="off" rows="3" aria-label="Type to preview" spellcheck="false">186 C  286 C  123 C
 186 U  286 U  123 U
-7401 C  7405 C  7407 C</textarea></div>
+14-4812 TCX  19-4055 TCX</textarea></div>
 <div id="samples" aria-label="Insert a color"></div>
-<small>3,054 numeric codes · Approximate screen colors from pantone-table. Install the TTF files and enable contextual alternates in a color font compatible app. PANTONE® is a trademark of Pantone LLC. Swatchline is independent and unaffiliated with Pantone.</small>
+<small>3,054 C and U codes plus 2,800 textile colors. TCX, TPG and TPX use the same approximate screen colors from pantone-tcx. Install the TTF files and enable contextual alternates in a color font compatible app. PANTONE® is a trademark of Pantone LLC. Swatchline is independent and unaffiliated with Pantone.</small>
 </div>
 <section id="word">
 <h2>Use Swatchline in Microsoft Word</h2>
 <a href="Swatchline.docx" download>Download Word demo (.docx)</a>
 <ol>
-<li>Close desktop Word. <a class="inline" href="Swatchline.zip?v=2" download>Download the Pantone fonts</a> and unzip the folder.</li>
+<li>Close desktop Word. <a class="inline" href="Swatchline.zip?v=3" download>Download the Pantone fonts</a> and unzip the folder.</li>
 <li><strong>Windows.</strong> Right-click each TTF file and choose <strong>Install</strong>. <strong>Mac.</strong> Double-click each TTF file and choose <strong>Install Font</strong> in Font Book.</li>
-<li>Reopen Word and open the demo. In <strong>Installed font test</strong>, replace <code>186 C</code> with <code>286 C</code>. The examples above the test use fixed formatting.</li>
+<li>Reopen Word and open the demo. In <strong>Installed font test</strong>, replace <code>186 C</code> with <code>14-4812 TCX</code>. The examples above the test use fixed formatting.</li>
 <li>In your own document, select <strong>Swatchline Underline</strong>, <strong>Swatchline Ink</strong> or <strong>Swatchline Highlight</strong>. Enable contextual alternates in the advanced font settings if available.</li>
 </ol>
 <p>Automatic color depends on Word’s support for color fonts and contextual alternates. If the code stays plain, use the fixed-format examples in the demo.</p>

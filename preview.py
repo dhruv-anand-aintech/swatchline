@@ -14,9 +14,9 @@ for name, mime in [('Swatchline.docx','application/vnd.openxmlformats-officedocu
 for mode in ('Underline','Ink','Highlight'):
     name = mode+'.woff2'
     payload = b64encode((root/name).read_bytes()).decode()
-    html = html.replace('url('+name+'?v=2)', 'url(data:font/woff2;base64,'+payload+')')
+    html = html.replace('url('+name+'?v=3)', 'url(data:font/woff2;base64,'+payload+')')
 html = html.replace("await fetch('colors.json').then(r=>r.json())", (root/'colors.json').read_text())
 archive = b64encode((root/'Swatchline.zip').read_bytes()).decode()
-html = html.replace('href="Swatchline.zip?v=2" download', 'href="data:application/zip;base64,'+archive+'" download="Swatchline.zip"')
-html = html.replace('href="Swatchline.zip?v=2"', 'href="data:application/zip;base64,'+archive+'"')
+html = html.replace('href="Swatchline.zip?v=3" download', 'href="data:application/zip;base64,'+archive+'" download="Swatchline.zip"')
+html = html.replace('href="Swatchline.zip?v=3"', 'href="data:application/zip;base64,'+archive+'"')
 Path('Swatchline.html').write_text(html)
