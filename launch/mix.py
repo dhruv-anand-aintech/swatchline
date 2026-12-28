@@ -28,13 +28,13 @@ def typing(text,first,interval,level):
         attack = keys[(len(events)*3+1)%len(keys)]
         hit(first+i*interval,attack,level*(.66 if letter==' ' else 1))
 
-for code in cues['codes']:
-    typing(code['text'],code['first'],code['interval'],.56)
-for i,text in enumerate(cues['rows']):
-    typing(text,cues['rowFirst']+i*cues['rowInterval'],cues['rowKeyInterval'],.32)
+for code in cues['codes'][:4]:
+    typing(code.get('typed',code['text']),code['first'],code['interval'],.56)
+for i,code in enumerate(cues['codes']):
+    hit(cues['rowFirst']+i*cues['rowInterval'],keys[i],.32)
 for name,attack in [('chip',8513),('ink',8513),('highlight',12293),('list',10756),('select',13462),('end',13671)]:
     hit(cues[name],attack,.41,60)
-for i in range(1,6):
+for i in range(1,len(cues['codes'])):
     hit(cues['select']+5*i,10973,.14,40)
 hit(cues['end']+7,12293,.32,55)
 assert np.max(abs(output))<1

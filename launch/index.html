@@ -15,30 +15,23 @@ body{margin:0;color:#1c2524}
 #root{position:relative;width:1080px;height:1350px;overflow:hidden}
 .scene{position:absolute;inset:0;background:#eff3ed}
 .heading{position:absolute;left:72px;top:80px;width:950px;font:76px/.99 Display;letter-spacing:-4px}
-#entry{position:absolute;left:0;top:548px;width:100%;font:318px/1.05 Underline;text-align:center;white-space:pre}
-#caret{display:inline-block;background:#1c2524;width:10px;height:.83em;vertical-align:-.09em;margin-left:8px}
-#board{position:absolute;top:312px;left:24px;width:1032px;height:512px;background:radial-gradient(circle,#202d29 4px,transparent 5px) 0 0/36px 36px}
-#chip{position:absolute;top:310px;left:368px;width:344px;height:516px;background:white;box-shadow:0 12px 15px #18231c40,0 3px 6px #18231c30}
-#paint{height:344px;background:#c8102e}
-#label{padding:17px 22px;color:#080808;font:32px/1.2 Arial,sans-serif}
-#mark{font:40px/1.05 "Arial Black",Display;letter-spacing:-1.5px}
-#mark sup{font:17px/1 Arial,sans-serif;vertical-align:top;position:relative;top:3px}
-#colorName{font-weight:bold;white-space:nowrap}
+#entry{position:absolute;left:0;top:595px;width:100%;font:145px/1.05 Underline;text-align:center;white-space:pre}
+#caret{display:inline-block;background:#1c2524;width:6px;height:.83em;vertical-align:-.09em;margin-left:8px}
+#board{position:absolute;top:275px;left:24px;width:1032px;height:570px;background:radial-gradient(circle,#202d29 4px,transparent 5px) 0 0/36px 36px}
+#chip{position:absolute;top:281px;left:354px;width:373px;height:558px;box-shadow:0 12px 15px #18231c40,0 3px 6px #18231c30}
+#chip img{position:absolute;inset:0;width:373px;height:558px}
 #list{background:#fafcfb}
-#rows{position:absolute;top:276px;left:72px;font:88px/1.55 Underline}
+#rows{position:absolute;top:250px;left:64px;font:54px/2.03 Underline}
 .row{white-space:pre;width:max-content;padding-right:12px}
-.row span{display:inline-block;width:470px}
+.row span{display:inline-block;width:492px}
 #end{background:#fff;color:#000;text-align:center}
 #brand{position:absolute;top:510px;width:100%;font:122px/1 Display;letter-spacing:-5px}
 #subtitle{position:absolute;top:650px;width:100%;font:46px/1.15 Underline}
 #url{position:absolute;top:742px;width:100%;font:67px/1.1 Underline}
-.grid{position:absolute;left:50px;width:980px;display:grid;grid-template-columns:repeat(8,1fr);gap:12px 26px}
-#upper{top:26px}
-#lower{bottom:26px}
-.tile{color:black;text-align:left;padding:calc(100% + 4px) 6px 0;font:9px/1.15 Arial,sans-serif;aspect-ratio:2/3;background:linear-gradient(var(--ink) 66.666%,white 66.666%);box-shadow:0 4px 7px #10292435}
-.tile b{display:block;font:12px/1.15 "Arial Black",Display;letter-spacing:-.4px}
-.tile sup{font:6px Arial;vertical-align:top}
-.tile strong{display:block}
+.grid{position:absolute;left:50px;width:980px;display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+#upper{top:48px}
+#lower{bottom:48px}
+.tile{width:100%;display:block;box-shadow:0 6px 12px #10292425}
 </style>
 </head>
 <body>
@@ -46,19 +39,12 @@ body{margin:0;color:#1c2524}
 <div class="scene clip" id="demo" data-start="0" data-duration="8.183333333" data-track-index="0">
 <div class="heading" id="headline">A font for<br>PANTONE® codes.</div>
 <div id="board"></div>
-<div id="chip"><div id="paint"></div><div id="label"><div id="mark">PANTONE<sup>®</sup></div><div id="number">186 C</div><div id="colorName">Crimson Red</div></div></div>
+<div id="chip"></div>
 <div id="entry"><span id="value"></span><span id="caret"></span></div>
 </div>
 <div class="scene clip" id="list" data-start="8.183333333" data-duration="3.566666667" data-track-index="0">
 <div class="heading" id="listHeading">Your palette.</div>
-<div id="rows">
-<div class="row"><span>Crimson</span>186 C</div>
-<div class="row"><span>Royal Blue</span>286 C</div>
-<div class="row"><span>Teal</span>327 U</div>
-<div class="row"><span>Gold</span>123 C</div>
-<div class="row"><span>Orange</span>165 C</div>
-<div class="row"><span>Purple</span>259 C</div>
-</div>
+<div id="rows"></div>
 </div>
 <div class="scene clip" id="end" data-start="11.75" data-duration="2.25" data-track-index="0">
 <div class="grid" id="upper"></div>
@@ -71,65 +57,61 @@ body{margin:0;color:#1c2524}
 </div>
 <script>
 const tl=gsap.timeline({paused:true})
-const colors=[
-  ...cues.codes,
-  {text:'259 C',name:'Purple',color:'#6d2077'},
-  {text:'165 C',name:'Orange',color:'#ff671f'},
-  {text:'7546 C',name:'Slate',color:'#253746'},
-  {text:'7424 C',name:'Pink',color:'#e24585'},
-  {text:'7499 C',name:'Cream',color:'#f1e6b2'}
-]
-for(const [i,grid] of [...document.querySelectorAll('.grid')].entries()){
-  for(let k=0;k<24;k++){
-    const tile=document.createElement('div')
-    tile.className='tile'
-    const swatch=colors[(k*5+Math.floor(k/8)+i*4)%colors.length]
-    tile.style.setProperty('--ink',swatch.color)
-    tile.innerHTML='<b>PANTONE<sup>®</sup></b>'+swatch.text+'<strong>'+swatch.name+'</strong>'
-    grid.append(tile)
-  }
+function card(code,index){
+  const image=document.createElement('img')
+  image.src='assets/tcx/'+index+'.png'
+  image.alt=code.name+' '+code.text
+  return image
 }
+cues.codes.forEach((code,index)=>{
+  const image=card(code,index)
+  image.className='tile'
+  document.querySelector(index<4?'#upper':'#lower').append(image)
+  if(index<4)document.querySelector('#chip').append(card(code,index))
+  const row=document.createElement('div')
+  row.className='row'
+  const name=document.createElement('span')
+  name.textContent=code.name
+  row.append(name,code.text)
+  document.querySelector('#rows').append(row)
+})
 const at=frame=>frame/60
 function type(target,text,first,interval){
   for(let k=0;k<text.length;k++){
     tl.set(target,{textContent:text.slice(0,k+1)},at(first+k*interval))
   }
 }
-gsap.set('#board,#chip,.row',{autoAlpha:0})
+gsap.set('#board,#chip,.row,#chip img:not(:first-child)',{autoAlpha:0})
 tl.set('#caret',{opacity:0},at(83))
 tl.set('#headline',{textContent:'Underline.'},at(cues.chip))
-tl.to('#entry',{y:404,scale:.79,duration:.31,ease:'power3.inOut'},at(cues.chip))
+tl.to('#entry',{y:359,scale:.9,duration:.31,ease:'power3.inOut'},at(cues.chip))
 tl.fromTo('#board',{autoAlpha:0,y:42},{autoAlpha:1,y:0,duration:.21},at(cues.chip))
 tl.fromTo('#chip',{autoAlpha:0,y:-120,scale:.85},{autoAlpha:1,y:0,scale:1,duration:.32,ease:'back.out(1.4)'},at(cues.chip+2))
 tl.set('#headline',{textContent:'Ink.'},at(cues.ink))
 tl.set('#entry',{fontFamily:'Ink'},at(cues.ink))
 tl.set('#headline',{textContent:'Highlight.'},at(cues.highlight))
 tl.set('#entry',{fontFamily:'Highlight'},at(cues.highlight))
-for(const [i,code] of cues.codes.entries()){
-  const final=code.first+(code.text.length-1)*code.interval
+for(const [i,code] of cues.codes.slice(0,4).entries()){
+  const typed=code.typed||code.text
+  const final=code.first+(typed.length-1)*code.interval
   if(i){
     tl.set('#value',{textContent:''},at(code.first-4))
     tl.set('#caret',{opacity:1},at(code.first-4))
     tl.to('#chip',{scale:.9,y:14,duration:.1,ease:'power2.in'},at(final-6))
-    tl.set('#paint',{backgroundColor:code.color},at(final))
-    tl.set('#number',{textContent:code.text},at(final))
-    tl.set('#colorName',{textContent:code.name},at(final))
+    tl.set('#chip img:nth-child('+i+')',{autoAlpha:0},at(final))
+    tl.set('#chip img:nth-child('+(i+1)+')',{autoAlpha:1},at(final))
     tl.to('#chip',{scale:1,y:0,duration:.23,ease:'back.out(1.6)'},at(final))
     tl.set('#caret',{opacity:0},at(final+23))
   }
-  type('#value',code.text,code.first,code.interval)
+  type('#value',typed,code.first,code.interval)
 }
 document.querySelectorAll('.row').forEach((row,k)=>{
   const start=cues.rowFirst+k*cues.rowInterval
-  const label=document.createElement('span')
-  label.style.width='auto'
-  row.lastChild.replaceWith(label)
   tl.set(row,{autoAlpha:1},at(start))
-  type(label,cues.rows[k],start,cues.rowKeyInterval)
   tl.set(row,{backgroundColor:'#b6d9ff'},at(cues.select+k*5))
 })
 tl.set('#listHeading',{textContent:'Still text.'},at(cues.select))
-tl.fromTo('.tile',{scale:0,y:26},{scale:1,y:0,duration:.28,stagger:.007,ease:'back.out(1.35)'},at(cues.end))
+tl.fromTo('.tile',{scale:0,y:26},{scale:1,y:0,duration:.28,stagger:.035,ease:'back.out(1.35)'},at(cues.end))
 tl.fromTo('#brand',{scale:.91,opacity:0},{scale:1,opacity:1,duration:.24,ease:'power3.out'},at(cues.end))
 tl.fromTo('#subtitle,#url',{opacity:0,y:18},{opacity:1,y:0,duration:.2},at(cues.end+7))
 window.__timelines={swatchline:tl}

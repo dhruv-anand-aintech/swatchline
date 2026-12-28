@@ -57,8 +57,12 @@ textarea{width:100%;white-space:pre;overflow-x:auto;padding:clamp(16px,4vw,42px)
 label{font-size:14px}
 input{vertical-align:middle;accent-color:#222520;width:110px}
 small{display:block;color:#545650;margin-top:20px}
+.source{padding:0;color:inherit;background:transparent;font:inherit;text-decoration:underline}
 #samples{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:24px}
-#samples strong{display:block;font:600 15px/1.5 system-ui}
+#samples.cards{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+#samples img{display:block;width:100%;height:auto;box-shadow:0 4px 12px #0002}
+#samples button:hover img,#samples button:focus-visible img{outline:2px solid currentColor;outline-offset:3px}
+@media(max-width:650px){#samples.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
 #samples button{border:0;text-align:left;padding:0;font:14px Underline,monospace}
 canvas[hidden]{display:none}
 #samples canvas{display:block;width:100%;height:38px;margin-bottom:6px}
@@ -66,12 +70,12 @@ canvas[hidden]{display:none}
 <main>
 <div class="hero">
 <div><h1>Swatchline</h1><p id="tagline">Type a PANTONE® code. See its color.</p></div>
-<video aria-label="Swatchline launch film" src="launch.mp4?v=cards" poster="launch.jpg" autoplay muted playsinline loop controls></video>
+<video aria-label="Swatchline launch film" src="launch.mp4?v=space" poster="launch.jpg" autoplay muted playsinline loop controls></video>
 <a id="try" href="#demo">Try it</a>
 </div>
 <div id="demo">
 <header><a id="switch" href="?hex#demo">Hex colors</a><a id="wordLink" href="#word">Word demo</a><a id="download" href="Swatchline.zip?v=3" download>Download 3 fonts</a></header>
-<p>Try 186 C, 286 U or 14-4812 TCX. The space before the suffix is optional.</p>
+<p>Type a code or select a swatch to insert it. Try 14-4812 TCX, 144812TCX or 14-4812 TPG.</p>
 <section>
 <nav aria-label="Font mode">
 <button aria-pressed="true">Underline</button><button aria-pressed="false">Ink</button><button aria-pressed="false">Highlight</button>
@@ -80,11 +84,11 @@ canvas[hidden]{display:none}
 </section>
 <label id="accuracy" hidden><input type="checkbox" id="exact"> Exact RGB (browser)</label>
 <div id="field"><canvas id="mirror" hidden aria-hidden="true"></canvas>
-<textarea wrap="off" rows="3" aria-label="Type to preview" spellcheck="false">186 C  286 C  123 C
-186 U  286 U  123 U
-14-4812 TCX  19-4055 TCX</textarea></div>
+<textarea wrap="off" rows="3" aria-label="Type to preview" spellcheck="false">14-4812 TCX  194055TCX
+15-3909TCX  17-3926 TCX
+186 C  286U  123 C</textarea></div>
 <div id="samples" aria-label="Insert a color"></div>
-<small>3,054 C and U codes plus 2,800 textile colors. TCX, TPG and TPX use the same approximate screen colors from pantone-tcx. Install the TTF files and enable contextual alternates in a color font compatible app. PANTONE® is a trademark of Pantone LLC. Swatchline is independent and unaffiliated with Pantone.</small>
+<small>Swatches from <a class="source" href="https://www.pantone.com/articles/color-of-the-year/pantone-color-of-the-year-2027-aqua-splash-color-palettes">Pantone’s A Place in Space palette</a>. 3,054 C and U codes plus 2,800 textile colors. TCX, TPG and TPX use the same approximate screen colors from pantone-tcx. Install the TTF files and enable contextual alternates in a color font compatible app. PANTONE® is a trademark of Pantone LLC. Swatchline is independent and unaffiliated with Pantone.</small>
 </div>
 <section id="word">
 <h2>Use Swatchline in Microsoft Word</h2>
@@ -199,31 +203,43 @@ for(const button of modes) button.onclick=()=>{
 const size=document.querySelector('input')
 size.value=parseFloat(getComputedStyle(editor).fontSize)
 size.oninput=e=>{editor.style.fontSize=e.target.value+'px';renderExact()}
-const colors=hex?{}:await fetch('colors.json').then(r=>r.json())
-const names={'186C':'Crimson Red','286C':'Royal Blue','123C':'Golden Yellow','327C':'Teal','259C':'Purple','165C':'Orange'}
-for(const key of hex?['#F30','#14C','#FA0','#008675','#B538DE','#FF6C2B']:['186C','286C','123C','327C','259C','165C']){
-  const color=hex?key:colors[key]
+const samples=document.querySelector('#samples')
+const palette=[
+  ['14-4812 TCX','Aqua Splash'],
+  ['19-4055 TCX','Galaxy Blue'],
+  ['15-3909 TCX','Cosmic Sky'],
+  ['17-3926 TCX','Troposphere'],
+  ['17-1708 TCX','Moonscape'],
+  ['18-3025 TCX','Striking Purple'],
+  ['16-2614 TCX','Moonlite Mauve'],
+  ['18-1856 TCX','Virtual Pink'],
+]
+samples.classList.toggle('cards',!hex)
+const entries=hex?['#F30','#14C','#FA0','#008675','#B538DE','#FF6C2B'].map(code=>[code]):palette
+entries.forEach(([code,name],index)=>{
   const button=document.createElement('button')
-  const chip=document.createElement('canvas')
-  chip.width=160
-  chip.height=38
-  const context=chip.getContext('2d')
-  context.fillStyle=color
-  context.fillRect(0,0,chip.width,chip.height)
-  const label=hex?key:key.slice(0,-1)+' '+key.slice(-1)
-  button.append(chip)
-  if(!hex){
-    const name=document.createElement('strong')
-    name.textContent=names[key]
-    button.append(name)
+  if(hex){
+    const chip=document.createElement('canvas')
+    chip.width=160
+    chip.height=38
+    const context=chip.getContext('2d')
+    context.fillStyle=code
+    context.fillRect(0,0,chip.width,chip.height)
+    button.append(chip,code)
+  }else{
+    const card=document.createElement('img')
+    card.src='tcx/'+index+'.png'
+    card.alt=name+' '+code
+    card.width=373
+    card.height=558
+    button.append(card)
   }
-  button.append(hex?label:label+' '+color.toUpperCase())
   button.onclick=()=>{
-    editor.setRangeText(' '+label+' ',editor.selectionStart,editor.selectionEnd,'end')
+    editor.setRangeText(' '+code+' ',editor.selectionStart,editor.selectionEnd,'end')
     reshape()
     editor.focus()
   }
-  document.querySelector('#samples').append(button)
-}
+  samples.append(button)
+})
 </script>
 </html>

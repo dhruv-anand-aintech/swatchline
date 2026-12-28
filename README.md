@@ -1,6 +1,6 @@
 # Swatchline
 
-**A color font for PANTONE® codes and hex colors.** [Try it online](https://swatchline.aintech.link/) · [Watch the launch video](https://swatchline.aintech.link/launch.mp4?v=cards)
+**A color font for PANTONE® codes and hex colors.** [Try it online](https://swatchline.aintech.link/) · [Watch the launch video](https://swatchline.aintech.link/launch.mp4?v=space)
 
 [Download Swatchline (TTF)](https://swatchline.aintech.link/Swatchline.zip?v=3) · [Download Swatchline Hex (TTF)](https://swatchline.aintech.link/Swatchline-Hex.zip) · [GitHub releases](https://github.com/dhruv-anand-aintech/swatchline/releases/latest)
 
