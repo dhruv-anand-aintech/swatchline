@@ -17,6 +17,13 @@ main,footer{width:min(1040px,90%);margin:auto}
 .hero p{font-size:clamp(19px,2vw,25px);line-height:1.35;max-width:27ch;margin:18px 0 0}
 #try{border:1px solid currentColor;align-self:start;display:inline-block;justify-self:start;padding:15px 32px;font-size:18px}
 #demo{padding-top:30px;scroll-margin-top:10px}
+#word{display:block;border-top:1px solid #b6b7af;margin-top:40px;padding-top:28px;scroll-margin-top:12px}
+#word h2{font-size:clamp(24px,3vw,34px);letter-spacing:-.04em;margin:0 0 16px}
+#word ol{padding-left:1.35em;max-width:74ch}
+#word li{margin:12px 0}
+#word a{display:inline-block}
+#word a[download]:not(.inline){border:1px solid currentColor}
+#word .inline,#wordLink{display:inline;background:transparent;color:inherit;text-decoration:underline;padding:0}
 footer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:18px;border-top:1px solid #b6b7af;padding:30px 0;margin-top:50px}
 footer a{background:transparent;color:inherit;padding:0}
 footer nav{gap:20px}
@@ -63,7 +70,7 @@ canvas[hidden]{display:none}
 <a id="try" href="#demo">Try it</a>
 </div>
 <div id="demo">
-<header><a id="switch" href="?hex#demo">Hex colors</a><a id="download" href="Swatchline.zip?v=2" download>Download 3 fonts</a></header>
+<header><a id="switch" href="?hex#demo">Hex colors</a><a id="wordLink" href="#word">Word demo</a><a id="download" href="Swatchline.zip?v=2" download>Download 3 fonts</a></header>
 <p>Try Crimson Red (186 C) or Royal Blue (286 C). The space is optional.</p>
 <section>
 <nav aria-label="Font mode">
@@ -79,6 +86,17 @@ canvas[hidden]{display:none}
 <div id="samples" aria-label="Insert a color"></div>
 <small>3,054 numeric codes · Approximate screen colors from pantone-table. Install the TTF files and enable contextual alternates in a color font compatible app. PANTONE® is a trademark of Pantone LLC. Swatchline is independent and unaffiliated with Pantone.</small>
 </div>
+<section id="word">
+<h2>Use Swatchline in Microsoft Word</h2>
+<a href="Swatchline.docx" download>Download Word demo (.docx)</a>
+<ol>
+<li>Close desktop Word. <a class="inline" href="Swatchline.zip?v=2" download>Download the Pantone fonts</a> and unzip the folder.</li>
+<li><strong>Windows.</strong> Right-click each TTF file and choose <strong>Install</strong>. <strong>Mac.</strong> Double-click each TTF file and choose <strong>Install Font</strong> in Font Book.</li>
+<li>Reopen Word and open the demo. In <strong>Installed font test</strong>, replace <code>186 C</code> with <code>286 C</code>. The examples above the test use fixed formatting.</li>
+<li>In your own document, select <strong>Swatchline Underline</strong>, <strong>Swatchline Ink</strong> or <strong>Swatchline Highlight</strong>. Enable contextual alternates in the advanced font settings if available.</li>
+</ol>
+<p>Automatic color depends on Word’s support for color fonts and contextual alternates. If the code stays plain, use the fixed-format examples in the demo.</p>
+</section>
 </main>
 <footer>
 <a class="brand" href="https://ainorthstar.tech/"><img src="northstar.jpg" alt="">AI Northstar Tech</a>
@@ -87,7 +105,7 @@ canvas[hidden]{display:none}
 </footer>
 <script type="module">
 const video=document.querySelector('video')
-if(location.hash==='#demo')video.autoplay=false
+if(['#demo','#word'].includes(location.hash))video.autoplay=false
 if(matchMedia('(prefers-reduced-motion: reduce)').matches){video.autoplay=false;video.pause()}
 document.querySelector('#try').addEventListener('click',()=>video.pause())
 const editor=document.querySelector('textarea')
