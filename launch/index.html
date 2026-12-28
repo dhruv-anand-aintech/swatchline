@@ -14,21 +14,22 @@
 body{margin:0;color:#1c2524}
 #root{position:relative;width:1080px;height:1350px;overflow:hidden}
 .scene{position:absolute;inset:0;background:#eff3ed}
-.heading{position:absolute;left:72px;top:80px;width:950px;font:80px/.99 Display;letter-spacing:-4px}
+.heading{position:absolute;left:72px;top:80px;width:950px;font:76px/.99 Display;letter-spacing:-4px}
 #entry{position:absolute;left:0;top:548px;width:100%;font:318px/1.05 Underline;text-align:center;white-space:pre}
 #caret{display:inline-block;background:#1c2524;width:10px;height:.83em;vertical-align:-.09em;margin-left:8px}
 #board{position:absolute;top:312px;left:24px;width:1032px;height:512px;background:radial-gradient(circle,#202d29 4px,transparent 5px) 0 0/36px 36px}
 #chip{position:absolute;top:326px;left:298px;width:484px;height:484px;background:white;box-shadow:0 19px 23px #18231c45,0 4px 6px #18231c38}
 #paint{height:344px;background:#c8102e;border:12px solid white;border-bottom:0}
-#label{padding:19px 24px;font:49px/1.04 Underline}
+#label{padding:19px 24px;font:39px/1.12 Underline}
 #colorName{font:39px/1.12 Display;letter-spacing:-1px;white-space:nowrap}
 #list{background:#fafcfb}
 #rows{position:absolute;top:276px;left:72px;font:88px/1.55 Underline}
 .row{white-space:pre;width:max-content;padding-right:12px}
 .row span{display:inline-block;width:470px}
 #end{background:#286451;color:white;text-align:center}
-#brand{position:absolute;top:530px;width:100%;font:151px/1 Display;letter-spacing:-8px}
-#url{position:absolute;top:724px;width:100%;font:67px/1.1 Underline}
+#brand{position:absolute;top:510px;width:100%;font:122px/1 Display;letter-spacing:-5px}
+#subtitle{position:absolute;top:650px;width:100%;font:46px/1.15 Underline}
+#url{position:absolute;top:742px;width:100%;font:67px/1.1 Underline}
 .grid{position:absolute;left:50px;width:980px;display:grid;grid-template-columns:repeat(6,1fr);gap:20px 24px}
 #upper{top:52px}
 #lower{bottom:52px}
@@ -38,9 +39,9 @@ body{margin:0;color:#1c2524}
 <body>
 <div id="root" data-composition-id="swatchline" data-start="0" data-duration="14" data-fps="60" data-width="1080" data-height="1350">
 <div class="scene clip" id="demo" data-start="0" data-duration="8.183333333" data-track-index="0">
-<div class="heading" id="headline">Type a<br>Pantone code.</div>
+<div class="heading" id="headline">A font for<br>PANTONE® codes.</div>
 <div id="board"></div>
-<div id="chip"><div id="paint"></div><div id="label"><div id="colorName">Crimson Red</div><div id="number">186 C</div></div></div>
+<div id="chip"><div id="paint"></div><div id="label"><div id="colorName">Crimson Red</div><div id="number">PANTONE® 186 C</div></div></div>
 <div id="entry"><span id="value"></span><span id="caret"></span></div>
 </div>
 <div class="scene clip" id="list" data-start="8.183333333" data-duration="3.566666667" data-track-index="0">
@@ -56,7 +57,8 @@ body{margin:0;color:#1c2524}
 </div>
 <div class="scene clip" id="end" data-start="11.75" data-duration="2.25" data-track-index="0">
 <div class="grid" id="upper"></div>
-<div id="brand">Swatchline</div>
+<div id="brand">SWATCHLINE</div>
+<div id="subtitle">A font for PANTONE® codes</div>
 <div id="url">swatchline.aintech.link</div>
 <div class="grid" id="lower"></div>
 </div>
@@ -96,7 +98,7 @@ for(const [i,code] of cues.codes.entries()){
     tl.set('#caret',{opacity:1},at(code.first-4))
     tl.to('#chip',{scale:.9,y:14,duration:.1,ease:'power2.in'},at(final-6))
     tl.set('#paint',{backgroundColor:code.color},at(final))
-    tl.set('#number',{textContent:code.text},at(final))
+    tl.set('#number',{textContent:'PANTONE® '+code.text},at(final))
     tl.set('#colorName',{textContent:code.name},at(final))
     tl.to('#chip',{scale:1,y:0,duration:.23,ease:'back.out(1.6)'},at(final))
     tl.set('#caret',{opacity:0},at(final+23))
@@ -115,7 +117,7 @@ document.querySelectorAll('.row').forEach((row,k)=>{
 tl.set('#listHeading',{textContent:'Still text.'},at(cues.select))
 tl.fromTo('.tile',{scale:0,y:26},{scale:1,y:0,duration:.28,stagger:.009,ease:'back.out(1.35)'},at(cues.end))
 tl.fromTo('#brand',{scale:.91,opacity:0},{scale:1,opacity:1,duration:.24,ease:'power3.out'},at(cues.end))
-tl.fromTo('#url',{opacity:0,y:18},{opacity:1,y:0,duration:.2},at(cues.end+7))
+tl.fromTo('#subtitle,#url',{opacity:0,y:18},{opacity:1,y:0,duration:.2},at(cues.end+7))
 window.__timelines={swatchline:tl}
 </script>
 </body>

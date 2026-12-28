@@ -1,12 +1,18 @@
 # Swatchline
 
+**A color font for PANTONE® codes and hex colors.** [Try it online](https://swatchline.aintech.link/) · [Watch the launch video](https://swatchline.aintech.link/launch.mp4?v=caps)
+
+[Download Swatchline (TTF)](https://swatchline.aintech.link/Swatchline.zip?v=2) · [Download Swatchline Hex (TTF)](https://swatchline.aintech.link/Swatchline-Hex.zip) · [GitHub releases](https://github.com/dhruv-anand-aintech/swatchline/releases/latest)
+
+Each ZIP contains Underline, Ink and Highlight. Extract and install the TTF files with Font Book on macOS or the Windows font installer. For web use, the [WOFF2 files](worker/public/) are available for the Pantone edition.
+
 ![Three modes rendered by macOS Core Text](Swatchline.png)
 
 Install the three TTFs from worker/public/Swatchline.zip. Select Swatchline Underline, Swatchline Ink or Swatchline Highlight and enable contextual alternates (calt). Type 186 C, 186C, 286 U or 286U. Use uppercase stock suffixes and a single ordinary space or no space. The 3,054 numeric codes cover coated and uncoated entries in the bundled dataset. Named colors and other libraries are outside this set.
 
 The original text stays editable. Each matched code is a ligature, so cursor movement within it depends on the editor. Monochrome renderers show the plain label. Ink can have low contrast on a similarly colored background. Highlight chooses black or white using relative luminance. Actual appearance depends on support for COLR/CPAL v0 and contextual alternates.
 
-These are approximate digital colors from [pantone-table 1.0.0-rc1](https://github.com/catdad-experiments/pantone-table), MIT license. Use a physical reference for print matching. Independent project. The base is [Arimo](https://github.com/google/fonts/tree/main/ofl/arimo), modified and renamed under the SIL Open Font License.
+These are approximate digital colors from [pantone-table 1.0.0-rc1](https://github.com/catdad-experiments/pantone-table), MIT license. Use a physical reference for print matching. PANTONE® is a trademark of Pantone LLC. Swatchline is an independent project with no affiliation or endorsement by Pantone. The color names are descriptive. See the [font license](OFL.txt) and [palette license](package/LICENSE). The base is [Arimo](https://github.com/google/fonts/tree/main/ofl/arimo), modified and renamed under the SIL Open Font License.
 
 Run build.py and verify.py with uv run --no-project --with fonttools --with brotli --with uharfbuzz python. Run python3 preview.py to generate Swatchline.html with embedded fonts, palette and download. The web project builds with npm ci and npm run build in worker.
 
