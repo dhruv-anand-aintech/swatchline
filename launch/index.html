@@ -92,13 +92,13 @@ cues.codes.forEach((code,index)=>{
   const row=document.createElement('div')
   row.className='row'
   const name=document.createElement('span')
-  name.textContent=code.text.endsWith(' C')?'Coated':code.text.endsWith(' U')?'Uncoated':code.name
+  name.textContent=code.name
   row.append(name,code.text)
   document.querySelector('#rows').append(row)
 })
 const legacy=document.createElement('div')
 legacy.className='row'
-legacy.innerHTML='<span>Cloud Dancer</span>11-4201 TPX'
+legacy.innerHTML='<span>Greenery</span>15-0343 TPX'
 document.querySelector('#rows').append(legacy)
 const at=frame=>frame/60
 function type(target,text,first,interval){
